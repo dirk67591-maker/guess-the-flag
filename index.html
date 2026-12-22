@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlagMaster - Guess the Flag</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0b1120;
+      color: white;
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    header {
+      width: 100%;
+      padding: 22px 7%;
+      border-bottom: 1px solid #283650;
+      color: #a99cff;
+      font-weight: bold;
+      font-size: 23px;
+    }
+    main {
+      width: min(650px, 92%);
+      margin: auto;
+      text-align: center;
+      padding: 45px 0;
+    }
+    .tag { color: #a99cff; letter-spacing: 3px; font-size: 12px; }
+    h1 { font-size: clamp(30px, 6vw, 45px); }
+    p { color: #aab6ca; line-height: 1.6; }
+    button {
+      background: #6857ee;
+      color: white;
+      border: 0;
+      border-radius: 12px;
+      padding: 16px 24px;
+      margin: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { background: #8678ff; }
+    .card {
+      background: #19263d;
+      padding: 28px;
+      border: 1px solid #35445f;
+      border-radius: 20px;
+      margin-top: 30px;
+    }
+    .flag { font-size: 110px; margin: 20px; }
+    .answers {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .answers button { background: #293953; margin: 0; }
+    .correct { background: #168451 !important; }
+    .wrong { background: #a93449 !important; }
+    .hidden { display: none; }
+    footer { padding: 20px; color: #77849b; font-size: 12px; }
+    @media(max-width: 450px) {
+      .answers { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>🌍 FLAGMASTER</header>
+
+  <main>
+    <section id="home">
+      <p class="tag">THE ULTIMATE FLAG CHALLENGE</p>
+      <h1>How well do you know the world?</h1>
+      <p>Guess countries, earn points and become the ultimate flag champion!</p>
+      <button onclick="startGame()">🎮 Play Solo</button>
+      <button onclick="showMultiplayer()">👥 Multiplayer</button>
+    </section>
+
+    <section id="game" class="hidden">
+      <div class="card">
+        <p id="progress">Question 1 / 10</p>
+        <h2>Which country is this?</h2>
+        <div class="flag" id="flag">🇯🇵</div>
+        <div class="answers" id="answers"></div>
+        <p id="feedback"></p>
+        <button id="next" class="hidden" onclick="nextQuestion()">Next question →</button>
+        <p id="score">⭐ Score: 0</p>
+      </div>
+    </section>
+
+    <section id="results" class="hidden">
+      <div class="card">
+        <div class="flag">🏆</div>
+        <h1>Game complete!</h1>
+        <h2 id="finalScore"></h2>
+        <p id="message"></p>
+        <button onclick="startGame()">Play again</button>
+        <button onclick="goHome()">Main menu</button>
+      </div>
+    </section>
+
+    <section id="multiplayer" class="hidden">
+      <div class="card">
+        <h1>👥 Multiplayer</h1>
+        <p>Online multiplayer is coming soon!</p>
+        <button onclick="goHome()">Back to home</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>FLAGMASTER · MADE FOR GEOGRAPHY FANS 🌎</footer>
+
+  <script>
+    const flags = [
+      ["🇯🇵","Japan",["Japan","China","South Korea","Thailand"]],
+      ["🇧🇷","Brazil",["Argentina","Brazil","Mexico","Spain"]],
+      ["🇫🇷","France",["Italy","Germany","France","Belgium"]],
+      ["🇨🇦","Canada",["USA","Canada","Australia","UK"]],
+      ["🇩🇪","Germany",["Germany","Austria","Poland","France"]],
+      ["🇮🇹","Italy",["Greece","Spain","Italy","Portugal"]],
+      ["🇦🇺","Australia",["New Zealand","Australia","Canada","Ireland"]],
+      ["🇪🇸","Spain",["Portugal","Spain","France","Italy"]],
+      ["🇬🇧","United Kingdom",["USA","Ireland","United Kingdom","Canada"]],
+      ["🇮🇳","India",["India","Pakistan","Bangladesh","Nepal"]]
+    ];
+
+    let question = 0;
+    let score = 0;
+    let answered = false;
+
+    function show(id) {
+      ["home","game","results","multiplayer"].forEach(x =>
+        document.getElementById(x).classList.add("hidden")
+      );
+      document.getElementById(id).classList.remove("hidden");
+    }
+
+    function goHome() { show("home"); }
+    function showMultiplayer() { show("multiplayer"); }
+
+    function startGame() {
+      question = 0;
+      score = 0;
+      show("game");
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      answered = false;
+      const item = flags[question];
+      document.getElementById("flag").textContent = item[0];
+      document.getElementById("progress").textContent =
+        `Question ${question + 1} / ${flags.length}`;
+      document.getElementById("score").textContent = `⭐ Score: ${score}`;
+      document.getElementById("feedback").textContent = "";
+      document.getElementById("next").classList.add("hidden");
+
+      const area = document.getElementById("answers");
+      area.innerHTML = "";
+
+      item[2].forEach(option => {
+        const btn = document.createElement("button");
+        btn.textContent = option;
+        btn.onclick = () => choose(option, btn);
+        area.appendChild(btn);
+      });
+    }
+
+    function choose(option, button) {
+      if (answered) return;
+      answered = true;
+
+      const correct = flags[question][1];
+      if (option === correct) {
+        score++;
+        document.getElementById("feedback").textContent = "🎉 Correct!";
+        button.classList.add("correct");
+      } else {
+        document.getElementById("feedback").textContent =
+          `❌ The answer was ${correct}`;
+        button.classList.add("wrong");
+      }
+
+      document.querySelectorAll(".answers button").forEach(btn => {
+        btn.disabled = true;
+        if (btn.textContent === correct) btn.classList.add("correct");
+      });
+
+      document.getElementById("score").textContent = `⭐ Score: ${score}`;
+      document.getElementById("next").classList.remove("hidden");
+    }
+
+    function nextQuestion() {
+      question++;
+      if (question >= flags.length) {
+        show("results");
+        document.getElementById("finalScore").textContent =
+          `You scored ${score} / ${flags.length}`;
+        document.getElementById("message").textContent =
+          score === 10 ? "Perfect! You're a flag master! 🏆" :
+          score >= 7 ? "Amazing work! 🌟" : "Good effort! Keep practising!";
+      } else {
+        loadQuestion();
+      }
+    }
+  </script>
+</body>
+</html>
